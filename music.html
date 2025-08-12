@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Melodious Music Player</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: url('https://images.pexels.com/photos/1135995/pexels-photo-1135995.jpeg?cs=srgb&dl=pexels-bclarkphoto-1135995.jpg&fm=jpg') no-repeat center center/cover;
+        color: white;
+        text-align: center;
+        padding: 20px;
+    }
+    .player {
+        background: rgba(0, 0, 0, 0.6);
+        padding: 120px;
+        border-radius: 15px;
+        max-width: 465px;
+        margin: auto;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+    }
+    .song-info {
+        margin: 10px 0;
+    }
+     #title {
+        font-size: 26px;
+        font-weight: bold;
+        color: #ffeb3b;
+        text-shadow: 2px 2px 5px rgba(0,0,0,0.8);
+    }
+    #playlist li {
+        font-size: 22px;
+        margin: 5px 0;
+    }
+    .controls button {
+        background: #ff9800;
+        border: none;
+        padding: 10px 15px;
+        margin: 5px;
+        border-radius: 50%;
+        cursor: pointer;
+        font-size: 18px;
+        color: white;
+        transition: 0.3s;
+    }
+    .controls button:hover {
+        background: #e68900;
+    }
+    input[type=range] {
+        width: 80%;
+    }
+</style>
+</head>
+<body>
+
+<div class="player">
+    <h1>🎵 Melodious Music Player</h1>
+    <div class="song-info">
+        <h3 id="title">Song Title</h3>
+        <p id="artist">Artist</p>
+    </div>
+
+    <audio id="audio"></audio>
+
+    <input type="range" id="progress" value="0">
+    <br>
+    <span id="current-time">0:00</span> / <span id="duration">0:00</span>
+    <br><br>
+
+    <div class="controls">
+        <button onclick="prevSong()">⏮</button>
+        <button onclick="playPause()">▶</button>
+        <button onclick="nextSong()">⏭</button>
+    </div>
+    <br>
+    <label>Volume: </label>
+    <input type="range" id="volume" min="0" max="1" step="0.01">
+
+    <h4>Playlist</h4>
+    <ul id="playlist" style="list-style:none; padding:0;"></ul>
+</div>
+
+<script>
+const songs = [
+    {
+        title: "Tum Ho Toh (Saiyaara)",
+        artist: "Ahaan, Aneet, Vishal Mishra",
+        src: "songs/Tum Ho Toh Saiyaara 128 Kbps.mp3"
+    },
+    {
+        title: "Shinchan Title Song",
+        artist: "Shinchan",
+        src: "songs/shinchan_trap.mp3"
+    },
+    {
+        title: "Tum Se Hi",
+        artist: "Pritam and Mohit Chauhan",
+        src: "songs/128-Tum Se Hi  128 Kbps.mp3"
+    },
+    {
+        title: "Kesariya ",
+        artist: "Arijit Singh and Pritam",
+        src: "songs/Kesariya.mp3"
+    }
+
+    
+];
+
+let currentSongIndex = 0;
+let isPlaying = false;
+
+const audio = document.getElementById("audio");
+const title = document.getElementById("title");
+const artist = document.getElementById("artist");
+const progress = document.getElementById("progress");
+const currentTimeEl = document.getElementById("current-time");
+const durationEl = document.getElementById("duration");
+const volume = document.getElementById("volume");
+const playlistEl = document.getElementById("playlist");
+
+function loadSong(index) {
+    const song = songs[index];
+    title.textContent = song.title;
+    artist.textContent = song.artist;
+    audio.src = song.src;
+}
+function playSong() {
+    audio.play();
+    isPlaying = true;
+}
+function pauseSong() {
+    audio.pause();
+    isPlaying = false;
+}
+function playPause() {
+    isPlaying ? pauseSong() : playSong();
+}
+function nextSong() {
+    currentSongIndex = (currentSongIndex + 1) % songs.length;
+    loadSong(currentSongIndex);
+    playSong();
+}
+function prevSong() {
+    currentSongIndex = (currentSongIndex - 1 + songs.length) % songs.length;
+    loadSong(currentSongIndex);
+    playSong();
+}
+audio.addEventListener("timeupdate", () => {
+    const progressPercent = (audio.currentTime / audio.duration) * 100;
+    progress.value = progressPercent || 0;
+    let currentMin = Math.floor(audio.currentTime / 60);
+    let currentSec = Math.floor(audio.currentTime % 60);
+    let durationMin = Math.floor(audio.duration / 60) || 0;
+    let durationSec = Math.floor(audio.duration % 60) || 0;
+    currentTimeEl.textContent = `${currentMin}:${currentSec < 10 ? "0" : ""}${currentSec}`;
+    durationEl.textContent = `${durationMin}:${durationSec < 10 ? "0" : ""}${durationSec}`;
+});
+progress.addEventListener("input", () => {
+    audio.currentTime = (progress.value / 100) * audio.duration;
+});
+volume.addEventListener("input", () => {
+    audio.volume = volume.value;
+});
+audio.addEventListener("ended", nextSong);
+songs.forEach((song, index) => {
+    let li = document.createElement("li");
+    li.textContent = `${song.title} - ${song.artist}`;
+    li.style.cursor = "pointer";
+    li.onclick = () => {
+        currentSongIndex = index;
+        loadSong(index);
+        playSong();
+    };
+    playlistEl.appendChild(li);
+});
+loadSong(currentSongIndex);
+</script>
+
+</body>
+</html>
